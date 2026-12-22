@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #f3f4f2;
+  --color-sidebar: #141517;
+  --color-surface: #ffffff;
+  --color-lime-soft: #d9f99d;
+  --color-lime-mid: #bef264;
+  --color-lavender-soft: #ddd6fe;
+  --color-lavender-mid: #c4b5fd;
+  --color-ink: #141517;
+  --color-ink-muted: #525866;
+}
+
+@layer base {
+  html {
+    background-color: #f3f4f2;
+    color: #141517;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f3f4f2;
+    color: #141517;
+  }
+
+  button,
+  a,
+  input,
+  textarea {
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #141517;
+    outline-offset: 2px;
+  }
+}
+
+.dashboard-card {
+  background-color: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 8px 24px rgba(20, 21, 23, 0.05);
+}
+
+.dashboard-card-dark {
+  background-color: #141517;
+  color: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 10px 28px rgba(20, 21, 23, 0.14);
+}
+
+/* Reduced motion support for accessibility and older computers */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print layout: exactly one clean high-contrast page */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #141517 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+    background: #ffffff !important;
+    color: #141517 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

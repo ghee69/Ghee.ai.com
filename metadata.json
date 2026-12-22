@@ -1,0 +1,6 @@
+{
+  "name": "Can AI Recognise This?",
+  "description": "Interactive school science exhibition app comparing on-device and server-based image recognition with clear explanations, judge questions, QR phone access, and print-ready answers.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

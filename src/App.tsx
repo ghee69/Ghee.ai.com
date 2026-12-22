@@ -29,6 +29,7 @@ import { QrModal } from "./components/QrModal";
 import { HowItWorksCard } from "./components/HowItWorksCard";
 import { ResultPanel } from "./components/ResultPanel";
 import { JudgeQuestions } from "./components/JudgeQuestions";
+import { NeuralNetworkGuide } from "./components/NeuralNetworkGuide";
 import { PrintSheet } from "./components/PrintSheet";
 import type {
   AnalysisResult,
@@ -1121,8 +1122,27 @@ export default function App() {
             {/* Dark Card: "How did it do that?" as 3 connected steps */}
             <HowItWorksCard mode={mode} result={result} />
 
-            {/* Judge Questions Card */}
-            <JudgeQuestions />
+            {/* Bottom row: Judge Questions (left) + Neural Network Guide (bottom right) */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+              <div className="lg:col-span-5">
+                <JudgeQuestions />
+              </div>
+              <div className="lg:col-span-7">
+                <NeuralNetworkGuide />
+              </div>
+            </div>
+
+            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E0E2DE] pt-4 text-sm text-[#525866]">
+              <span>No photos, voice recordings, or visitor answers are saved.</span>
+              <a
+                href="https://ghee-ai-com.ai.studio"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#141517] underline decoration-[#141517]/40 underline-offset-4 hover:decoration-[#141517]"
+              >
+                ghee-ai-com.ai.studio
+              </a>
+            </footer>
           </div>
         </div>
 

@@ -10,8 +10,9 @@ export const JudgeQuestions: React.FC = () => {
     <section
       id="judge-questions"
       aria-label="Questions judges often ask"
-      className="dashboard-card p-6 sm:p-7"
+      className="dashboard-card flex h-full flex-col justify-between p-6 sm:p-7"
     >
+      <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-[#525866]">Quick explanations</p>
@@ -52,6 +53,7 @@ export const JudgeQuestions: React.FC = () => {
         <p className="mt-2 max-w-4xl text-lg leading-relaxed text-[#272B33]">
           {selected.answer}
         </p>
+      </div>
       </div>
     </section>
   );

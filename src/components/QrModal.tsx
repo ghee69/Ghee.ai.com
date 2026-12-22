@@ -11,10 +11,7 @@ export const QrModal: React.FC<QrModalProps> = ({ isOpen, onClose }) => {
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [copied, setCopied] = useState(false);
 
-  const shareUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}${window.location.pathname}`
-      : "";
+  const shareUrl = "https://ghee-ai-com.ai.studio";
 
   useEffect(() => {
     if (!isOpen || !shareUrl) return;

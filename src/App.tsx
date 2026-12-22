@@ -31,6 +31,7 @@ import { ResultPanel } from "./components/ResultPanel";
 import { JudgeQuestions } from "./components/JudgeQuestions";
 import { NeuralNetworkGuide } from "./components/NeuralNetworkGuide";
 import { AdvancedMathSection } from "./components/AdvancedMathSection";
+import { TraditionalCostSection } from "./components/TraditionalCostSection";
 import { PrintSheet } from "./components/PrintSheet";
 import type {
   AnalysisResult,
@@ -1156,6 +1157,9 @@ export default function App() {
 
             {/* Collapsible Advanced Math & Neural Architecture */}
             <AdvancedMathSection />
+
+            {/* Traditional Development Cost Breakdown */}
+            <TraditionalCostSection />
 
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E0E2DE] pt-4 text-sm text-[#525866]">
               <span>No photos, voice recordings, or visitor answers are saved.</span>

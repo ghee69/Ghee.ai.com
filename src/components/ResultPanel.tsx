@@ -83,7 +83,7 @@ export const ResultPanel: React.FC<ResultPanelProps> = ({
             <p className="text-xl font-bold text-[#141517]">{loadingMessage}</p>
             <p className="mt-2 text-base text-[#525866]">
               {mode === "smart"
-                ? "Waiting for a reply (up to 15 seconds)..."
+                ? "Waiting for a reply (up to 25 seconds)..."
                 : "Running directly on this device..."}
             </p>
           </div>

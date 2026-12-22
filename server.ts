@@ -8,10 +8,10 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";
-const MODEL_NAME = "gemini-helium";
+const MODEL_NAME = "gemini-3.5-flash-lite";
 const RATE_LIMIT_MS = 10_000;
-const ANALYZE_TIMEOUT_MS = 15_000;
-const STATUS_TIMEOUT_MS = 10_000;
+const ANALYZE_TIMEOUT_MS = 25_000;
+const STATUS_TIMEOUT_MS = 25_000;
 const MAX_QUESTION_LENGTH = 200;
 const MAX_DECODED_IMAGE_BYTES = 1_500_000; // ~1.5 MB ceiling after client resize
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -146,20 +146,29 @@ function checkAndRecordRateLimit(clientKey: string): { allowed: true } | { allow
   return { allowed: true };
 }
 
-function mapServerError(err: unknown): { status: number; message: string } {
+function shortErrorDetail(raw: string): string {
+  // Never leak anything resembling an API key in error output
+  const redacted = raw.replace(/AIza[0-9A-Za-z_-]{10,}/g, "[redacted]").replace(/\s+/g, " ").trim();
+  return redacted.length > 140 ? `${redacted.slice(0, 140)}...` : redacted;
+}
+
+function mapServerError(err: unknown, timeoutSeconds: number): { status: number; message: string; reason: string } {
   const raw = err instanceof Error ? err.message : String(err);
   const lower = raw.toLowerCase();
+  const detail = shortErrorDetail(raw);
 
   if (lower.includes("timed out")) {
     return {
       status: 504,
-      message: "Smart Mode took longer than 15 seconds to reply. The internet may be slow—please try Local Mode instead.",
+      reason: `Timeout after ${timeoutSeconds}s`,
+      message: `Smart Mode took longer than ${timeoutSeconds} seconds to reply. The internet or server may be slow—please try Local Mode instead.`,
     };
   }
   if (lower.includes("resource_exhausted") || lower.includes("429") || lower.includes("quota")) {
     return {
       status: 429,
-      message: "Smart Mode is temporarily out of free requests. Please wait a moment or switch to Local Mode.",
+      reason: detail || "Quota exceeded (429)",
+      message: `Smart Mode quota limit reached: ${detail || "Please wait a moment or switch to Local Mode."}`,
     };
   }
   if (
@@ -170,12 +179,21 @@ function mapServerError(err: unknown): { status: number; message: string } {
   ) {
     return {
       status: 502,
-      message: "Smart Mode could not connect because the server key is not valid. Please check Settings > Secrets or use Local Mode.",
+      reason: detail || "API key rejected",
+      message: `Smart Mode key error: ${detail || "Check Settings > Secrets or use Local Mode."}`,
+    };
+  }
+  if (lower.includes("not_found") || lower.includes("404") || lower.includes("no longer available")) {
+    return {
+      status: 502,
+      reason: detail || "Model not found (404)",
+      message: `Smart Mode model error: ${detail || "The configured model is unavailable."}`,
     };
   }
   return {
     status: 502,
-    message: "Smart Mode could not reach the server right now. You can try again shortly or switch to Local Mode.",
+    reason: detail || "Upstream API error",
+    message: `Smart Mode error: ${detail || "Could not reach the server right now."}`,
   };
 }
 
@@ -251,10 +269,11 @@ async function startServer() {
       });
     } catch (err) {
       const elapsed = Number(((Date.now() - started) / 1000).toFixed(1));
-      const mapped = mapServerError(err);
+      const mapped = mapServerError(err, Math.round(STATUS_TIMEOUT_MS / 1000));
       res.status(mapped.status).json({
         ok: false,
         message: mapped.message,
+        reason: mapped.reason,
         responseTimeSeconds: elapsed,
       });
     }
@@ -323,7 +342,7 @@ async function startServer() {
         ai.interactions.create({
           model: MODEL_NAME,
           system_instruction: SYSTEM_INSTRUCTION,
-          generation_config: { thinking_level: "low" },
+          generation_config: { thinking_level: "minimal" },
           input: [
             {
               type: "image",
@@ -387,8 +406,8 @@ async function startServer() {
         durationSeconds: Number(((Date.now() - started) / 1000).toFixed(1)),
       });
     } catch (err) {
-      const mapped = mapServerError(err);
-      res.status(mapped.status).json({ error: mapped.message });
+      const mapped = mapServerError(err, Math.round(ANALYZE_TIMEOUT_MS / 1000));
+      res.status(mapped.status).json({ error: mapped.message, reason: mapped.reason });
     }
   });
 

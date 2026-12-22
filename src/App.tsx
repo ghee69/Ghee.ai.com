@@ -30,6 +30,7 @@ import { HowItWorksCard } from "./components/HowItWorksCard";
 import { ResultPanel } from "./components/ResultPanel";
 import { JudgeQuestions } from "./components/JudgeQuestions";
 import { NeuralNetworkGuide } from "./components/NeuralNetworkGuide";
+import { AdvancedMathSection } from "./components/AdvancedMathSection";
 import { PrintSheet } from "./components/PrintSheet";
 import type {
   AnalysisResult,
@@ -40,7 +41,8 @@ import type {
 
 const MAX_QUESTION_CHARS = 200;
 const SMART_COOLDOWN_SECONDS = 10;
-const SMART_TIMEOUT_MS = 15_000;
+const SMART_TIMEOUT_MS = 25_000;
+const STATUS_TIMEOUT_MS = 25_000;
 
 type NavSection = "recognise" | "how" | "questions" | "status";
 
@@ -322,7 +324,7 @@ export default function App() {
           const reason = controller.signal.reason;
           if (reason === "timeout") {
             setErrorMessage(
-              "Smart Mode took longer than 15 seconds to reply. The internet may be slow—please try Local Mode instead."
+              "Smart Mode took longer than 25 seconds to reply. The internet may be slow—please try Local Mode instead."
             );
           } else {
             return; // Reset by user
@@ -467,28 +469,48 @@ export default function App() {
     setSmartStatus(null);
 
     const smartPromise = (async (): Promise<ModeStatusItem> => {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort("timeout"), STATUS_TIMEOUT_MS);
+      const started = performance.now();
       try {
-        const res = await fetch("/api/status", { method: "GET" });
-        const data = (await res.json()) as Partial<ModeStatusItem>;
+        const res = await fetch("/api/status", {
+          method: "GET",
+          signal: controller.signal,
+        });
+        const data = (await res.json()) as Partial<ModeStatusItem> & { reason?: string; error?: string };
+        const fallbackMsg =
+          typeof data.error === "string"
+            ? data.error
+            : typeof data.reason === "string"
+            ? `Smart Mode error: ${data.reason}`
+            : res.ok
+            ? "Smart Mode responded."
+            : "Smart Mode is not ready right now.";
         return {
           ok: Boolean(res.ok && data.ok),
-          message:
-            typeof data.message === "string"
-              ? data.message
-              : res.ok
-              ? "Smart Mode responded."
-              : "Smart Mode is not ready right now.",
+          message: typeof data.message === "string" ? data.message : fallbackMsg,
           responseTimeSeconds:
             typeof data.responseTimeSeconds === "number"
               ? data.responseTimeSeconds
-              : null,
+              : Number(((performance.now() - started) / 1000).toFixed(1)),
         };
-      } catch {
+      } catch (err) {
+        const elapsed = Number(((performance.now() - started) / 1000).toFixed(1));
+        if (controller.signal.aborted) {
+          return {
+            ok: false,
+            message: "Smart Mode status check timed out after 25 seconds. Check your connection or API key.",
+            responseTimeSeconds: elapsed,
+          };
+        }
+        const detail = err instanceof Error && err.message ? ` (${err.message})` : "";
         return {
           ok: false,
-          message: "Could not reach the Smart Mode server. Check internet connection.",
-          responseTimeSeconds: null,
+          message: `Could not reach the Smart Mode server${detail}. Check internet connection.`,
+          responseTimeSeconds: elapsed,
         };
+      } finally {
+        window.clearTimeout(timeoutId);
       }
     })();
 
@@ -1131,6 +1153,9 @@ export default function App() {
                 <NeuralNetworkGuide />
               </div>
             </div>
+
+            {/* Collapsible Advanced Math & Neural Architecture */}
+            <AdvancedMathSection />
 
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E0E2DE] pt-4 text-sm text-[#525866]">
               <span>No photos, voice recordings, or visitor answers are saved.</span>
